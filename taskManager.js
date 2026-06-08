@@ -1,46 +1,74 @@
-const taskInput=
-document.getElementById("taskInput");
-const addBtn=
-document.getElementById("addBtn");
-const taskList=
-document.getElementById("taskList");
+const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
 
-addBtn.addEventListener("click",()=>{
-   const taskText=taskInput.value.trim() ;
-   if(taskText===""){
-    return;
-   }
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-const li=document.createElement("li");
-const taskSpan=
-document.createElement("span");
-taskSpan.textContent=taskText;
+// ذخیره در localStorage
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
 
-const doneBtn=
-document.createElement("button");
-doneBtn.textContent="✔️";
+// رندر کردن لیست
+function renderTasks() {
+    taskList.innerHTML = "";
 
-const deleteBtn=
-document.createElement("button");
-deleteBtn.textContent="❌";
+    tasks.forEach((task, index) => {
 
-taskList.appendChild(li);
-taskInput.value="";
+        const li = document.createElement("li");
 
+        const taskSpan = document.createElement("span");
+        taskSpan.textContent = task.text;
 
-doneBtn.addEventListener("click",()=>{
-    taskSpan.classList.toggle("completed");
+        if (task.completed) {
+            taskSpan.classList.add("completed");
+        }
 
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = "✔️";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "❌";
+
+        // Done
+        doneBtn.addEventListener("click", () => {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        });
+
+        // Delete
+        deleteBtn.addEventListener("click", () => {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        });
+
+        li.appendChild(taskSpan);
+        li.appendChild(doneBtn);
+        li.appendChild(deleteBtn);
+
+        taskList.appendChild(li);
+    });
+}
+
+// Add Task
+addBtn.addEventListener("click", () => {
+
+    const taskText = taskInput.value.trim();
+
+    if (taskText === "") return;
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    saveTasks();
+    renderTasks();
+
+    taskInput.value = "";
 });
 
-deleteBtn.addEventListener("click",()=>{
-    li.remove();
-});
-li.appendChild(taskSpan);
-li.appendChild(doneBtn);
-li.appendChild(deleteBtn);
-
-taskList.appendChild(li);
-
-});
-
+// اولین بار که صفحه باز میشه
+renderTasks();
