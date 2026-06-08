@@ -48,3 +48,14 @@ button:hover{
     background-color: #989;
     transition: 0.3s ease;
 }
+#taskList{
+    list-style: none;
+    margin-top: 10px;
+}
+#taskList li{
+    padding: 12px;
+    margin-bottom: 10px;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+    
+}
